@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Aşk Hikayesi</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #40E0D0; /* Turkuaz */
+            --secondary: #800000; /* Bordo */
+            --bg: #E0FFFF;
+            --text: #333;
+            --purple: #9b59b6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(64, 224, 208, 0.2);
+            border-bottom: 2px solid var(--primary);
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .intro-text {
+            font-size: 1.1em;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+            color: #555;
+            font-style: italic;
+        }
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 10px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-menu button {
+            background: none;
+            border: none;
+            font-size: 1.1em;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .nav-menu button:hover, .nav-menu button.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .section { display: none; padding: 20px; max-width: 800px; margin: 0 auto; min-height: 50vh; }
+        .section.active { display: block; }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+            position: relative;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .card h3 { margin: 10px 0 5px; color: var(--primary); }
+        .card p { font-size: 0.9em; color: #666; }
+        .heart-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            color: #ccc;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .heart-btn.favorited { color: red; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 15px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #888;
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 50%;
+            transform: translateX(50%);
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 2em;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .add-menu {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px;
+            border-radius: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 99;
+            flex-direction: row; 
+            gap: 15px;
+        }
+        .add-menu button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        .counters-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .counter-box {
+            text-align: center;
+        }
+        .heart-shape {
+            width: 200px;
+            height: 200px;
+            background-color: #eee;
+            margin: 0 auto;
+            position: relative;
+            mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+            mask-size: cover;
+            mask-position: center;
+            -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+            -webkit-mask-size: cover;
+            -webkit-mask-position: center;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .heart-fill {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 0%;
+            transition: height 0.5s ease-in-out;
+        }
+        .zeren-fill { background-color: var(--secondary); }
+        .taha-fill { background-color: var(--primary); }
+        .heart-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+        .counter-controls { margin-top: 15px; }
+        .counter-controls button {
+            font-size: 1.5em; width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer; margin: 0 5px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .keypad { display: none; margin: 20px auto; max-width: 150px; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .keypad button { padding: 10px; font-size: 1.2em; border: none; background: #fff; border-radius: 5px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        
+        .bucket-item { background: var(--primary); color: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .bucket-item.completed { background: var(--purple); text-decoration: line-through; opacity: 0.8; }
+        .bucket-item input[type="checkbox"] { transform: scale(1.5); cursor: pointer; }
+        
+        .timeline { border-left: 3px solid var(--primary); padding-left: 20px; margin-left: 20px; }
+        .timeline-item { margin-bottom: 20px; position: relative; }
+        .timeline-item::before { content: ''; position: absolute; left: -28.5px; top: 0; width: 14px; height: 14px; background: white; border: 3px solid var(--primary); border-radius: 50%; }
+        
+        .music-widget {
+            position: fixed; bottom: 30px; right: 30px; z-index: 100;
+        }
+        .music-icon {
+            width: 60px; height: 60px; background: var(--primary); color: white; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-size: 1.8em; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .music-panel {
+            display: none; position: absolute; bottom: 70px; right: 0; background: white; padding: 15px; border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2); width: 250px; text-align: center;
+        }
+        .music-controls { display: flex; justify-content: space-between; margin-top: 10px; }
+        .music-controls button { background: none; border: none; font-size: 1.5em; cursor: pointer; color: var(--primary); }
+        
+        input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .submit-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 1.1em; }
+        
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .file-upload-wrapper input[type="file"] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            height: 100%;
+        }
+        .file-upload-btn {
+            background: #fff; border: 2px dashed var(--primary); color: var(--primary);
+            padding: 15px; text-align: center; border-radius: 10px; font-weight: bold; pointer-events: none;
+            width: 100%; box-sizing: border-box; display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Bir Aşk Hikayesi</h1>
+        <p class="intro-text">
+            Bu site ikimizin dijital günlüğü. Birlikte geçirdiğimiz güzel anıları, hikayeleri ve hisleri kaydettiğimiz bir sayfa. Seni seviyorum.<br><br>
+            Kırıldıkça birleşen hikayemize hoş geldin.
+        </p>
+    </header>
+
+    <div class="nav-menu">
+        <button class="active" onclick="showSection('home')">Ana Sayfa</button>
+        <button onclick="showSection('favorites')">Favori Anılarım</button>
+        <button onclick="showSection('counter')">Sevgi Sayacı</button>
+        <button onclick="showSection('bucket')">Birlikte Yapacağız!</button>
+        <button onclick="showSection('timeline')">Her Şeyin İlki</button>
+        <button onclick="showSection('capsule')">Zaman Kapsülü</button>
+        <button onclick="showSection('music')">Müzik Kutusu</button>
+    </div>
+
+    <!-- Ana Sayfa -->
+    <div id="home" class="section active">
+        <div id="mini-capsule" style="background:#fff; padding:10px; border-radius:10px; margin-bottom:20px; text-align:center; display:none; color:var(--primary); font-weight:bold; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <i class="fas fa-lock"></i> En Yakın Kapsüle Kalan Zaman: <span id="mini-countdown"></span>
+        </div>
+        <div class="grid-container" id="memories-grid"></div>
+    </div>
+
+    <!-- Favoriler -->
+    <div id="favorites" class="section">
+        <h2 style="color:var(--primary); text-align:center;">Kalbinde İz Bırakanlar</h2>
+        <div class="grid-container" id="favorites-grid"></div>
+    </div>
+
+    <!-- Sevgi Sayacı -->
+    <div id="counter" class="section">
+        <h2 style="color:var(--primary); text-align:center;">Sevgi Sayacı</h2>
+        <div class="counters-container">
+            <div class="counter-box">
+                <h3 style="color:var(--secondary)">Zeren'in Sayacı</h3>
+                <div class="heart-shape">
+                    <div class="heart-fill zeren-fill" id="zeren-fill"></div>
+                    <div class="heart-text" id="zeren-text">0%</div>
+                </div>
+                <div class="counter-controls">
+                    <button onclick="openKeypad('zeren', -5)">-</button>
+                    <button onclick="openKeypad('zeren', 5)">+</button>
+                </div>
+            </div>
+            <div class="counter-box">
+                <h3 style="color:var(--primary)">Taha'nın Sayacı</h3>
+                <div class="heart-shape">
+                    <div class="heart-fill taha-fill" id="taha-fill"></div>
+                    <div class="heart-text" id="taha-text">0%</div>
+                </div>
+                <div class="counter-controls">
+                    <button onclick="openKeypad('taha', -5)">-</button>
+                    <button onclick="openKeypad('taha', 5)">+</button>
+                </div>
+            </div>
+        </div>
+        <div id="keypad" class="keypad"></div>
+        <p id="counter-msg" style="text-align:center; font-weight:bold; color:var(--purple); margin-top:20px; display:none;">
+            Bugün birbirinizi çok seviyorsunuz, umarım hep böyle devam eder. ❤️
+        </p>
+    </div>
+
+    <!-- Birlikte Yapacağız -->
+    <div id="bucket" class="section">
+        <h2 style="color:var(--primary); text-align:center;">Birlikte Yapacağız!</h2>
+        <div id="bucket-list"></div>
+    </div>
+
+    <!-- Her Şeyin İlki -->
+    <div id="timeline" class="section">
+        <h2 style="color:var(--primary); text-align:center;">Her Şeyin İlki</h2>
+        <div class="timeline" id="timeline-container"></div>
+    </div>
+
+    <!-- Zaman Kapsülü -->
+    <div id="capsule" class="section">
+        <h2 style="color:var(--primary); text-align:center;">Geleceğe Notlar</h2>
+        <div class="grid-container" id="capsule-grid"></div>
+    </div>
+    
+    <!-- Müzik Kutusu -->
+    <div id="music" class="section">
+        <h2 style="color:var(--primary); text-align:center;">Şarkılarımız</h2>
+        <div class="grid-container" id="music-grid"></div>
+    </div>
+
+    <!-- Floating Add Menu -->
+    <button class="fab" onclick="toggleAddMenu()">+</button>
+    <div class="add-menu" id="add-menu">
+        <button onclick="openForm('ani')">Anı</button>
+        <button onclick="openForm('kapsul')">Kapsül</button>
+        <button onclick="openForm('hayal')">Hayal</button>
+        <button onclick="openForm('ilk')">İlkler</button>
+        <button onclick="openForm('sarki')">Şarkı</button>
+    </div>
+
+    <!-- Music Widget -->
+    <div class="music-widget">
+        <div class="music-icon" onclick="toggleMusicPanel()"><i class="fas fa-music"></i></div>
+        <div class="music-panel" id="music-panel">
+            <span class="close-btn" style="top:5px;right:10px;font-size:1em;" onclick="toggleMusicPanel()">&times;</span>
+            <h4 id="player-title" style="margin-top:0;">Şarkı Seçilmedi</h4>
+            <audio id="main-audio" style="width:100%; display:none;"></audio>
+            <div class="music-controls">
+                <button onclick="prevSong()"><i class="fas fa-step-backward"></i></button>
+                <button onclick="playPauseSong()" id="play-btn"><i class="fas fa-play"></i></button>
+                <button onclick="nextSong()"><i class="fas fa-step-forward"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Modal -->
+    <div class="modal" id="form-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('form-modal')">&times;</span>
+            <h2 id="form-title">Yeni Ekle</h2>
+            
+            <input type="text" id="input-title" placeholder="Başlık / Hayal / Olay">
+            <textarea id="input-desc" rows="4" placeholder="Neler hissettin? / Mesajın"></textarea>
+            <input type="date" id="input-date">
+            
+            <div class="file-upload-wrapper" id="upload-wrapper">
+                <div class="file-upload-btn" id="upload-label">Galeriden Fotoğraf Seç</div>
+                <input type="file" id="input-file" accept="image/*">
+            </div>
+
+            <button class="submit-btn" onclick="saveData()">Kaydet</button>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content" style="text-align:center;">
+            <span class="close-btn" onclick="closeModal('detail-modal')">&times;</span>
+            <img id="detail-img" src="" style="max-width:100%; border-radius:10px; margin-bottom:15px; display:none;">
+            <h2 id="detail-title"></h2>
+            <p id="detail-date" style="color:#888;"></p>
+            <p id="detail-desc" style="font-size:1.1em; line-height:1.5;"></p>
+        </div>
+    </div>
+
+    <script>
+        let data = JSON.parse(localStorage.getItem('askHikayesi')) || {
+            memories: [], capsules: [], bucket: [], timeline: [], music: [],
+            zeren: 0, taha: 0
+        };
+
+        let currentFormType = '';
+        let currentFileBase64 = '';
+        let currentSongIndex = -1;
+        const audio = document.getElementById('main-audio');
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-menu button').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.target.classList.add('active');
+            renderAll();
+        }
+
+        function toggleAddMenu() {
+            const menu = document.getElementById('add-menu');
+            menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        document.getElementById('input-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('upload-label').innerText = file.name;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                currentFileBase64 = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function openForm(type) {
+            currentFormType = type;
+            document.getElementById('add-menu').style.display = 'none';
+            document.getElementById('form-modal').style.display = 'flex';
+            currentFileBase64 = '';
+            
+            document.getElementById('input-title').value = '';
+            document.getElementById('input-desc').value = '';
+            document.getElementById('input-date').value = '';
+            document.getElementById('upload-label').innerText = 'Galeriden Fotoğraf Seç';
+            
+            const titleInput = document.getElementById('input-title');
+            const descInput = document.getElementById('input-desc');
+            const dateInput = document.getElementById('input-date');
+            const fileInput = document.getElementById('input-file');
+            const uploadWrapper = document.getElementById('upload-wrapper');
+
+            titleInput.style.display = 'block'; descInput.style.display = 'block';
+            dateInput.style.display = 'block'; uploadWrapper.style.display = 'inline-block';
+            
+            if(type === 'ani') {
+                document.getElementById('form-title').innerText = 'Yeni Anı Ekle';
+                fileInput.accept = "image/*";
+            } else if(type === 'kapsul'
